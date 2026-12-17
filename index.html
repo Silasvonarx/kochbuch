@@ -133,6 +133,7 @@
       font-weight: 600;
       cursor: pointer;
     }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
     .btn-secondary {
       background: var(--bg);
       color: var(--text);
@@ -157,7 +158,7 @@
     .ingredient-list li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--border); }
     .ingredient-list input:checked + span { text-decoration: line-through; color: var(--muted); }
     .steps-text { white-space: pre-wrap; line-height: 1.55; }
-    .backup-bar { display: flex; gap: 8px; }
+    .status-text { font-size: 0.8rem; color: var(--muted); text-align: center; margin-top: 30px; }
   </style>
 </head>
 <body>
@@ -166,13 +167,9 @@
     <div class="header-top">
       <div>
         <h1>🍳 Unser Kochbuch</h1>
-        <p class="subtitle">Tippe auf + für ein neues Rezept</p>
+        <p class="subtitle" id="syncStatus">Wird mit Cloud synchronisiert...</p>
       </div>
-      <div class="backup-bar">
-        <button class="btn-secondary" onclick="exportBackup()" title="Backup speichern">Export</button>
-        <button class="btn-secondary" onclick="document.getElementById('importFile').click()" title="Backup laden">Import</button>
-        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
-      </div>
+      <button class="btn-secondary" onclick="fetchRecipes()" title="Neu laden">↻ Sync</button>
     </div>
     <div class="controls">
       <input type="search" id="searchInput" placeholder="Rezept oder Zutat suchen..." oninput="renderRecipes()" />
@@ -180,7 +177,7 @@
   </header>
 
   <div class="categories" id="categoryBar"></div>
-  <main id="recipeList"></main>
+  <main id="recipeList"><p class="status-text">Rezepte werden geladen...</p></main>
 
   <button class="fab" onclick="openFormModal()" title="Neues Rezept hinzufügen">+</button>
 
@@ -229,46 +226,29 @@
         <label>Zubereitung</label>
         <textarea id="steps" placeholder="1. Backofen vorheizen...&#10;2. Alles verrühren..." required></textarea>
 
-        <button type="submit" class="btn-primary">Rezept speichern</button>
+        <button type="submit" class="btn-primary" id="saveBtn">Rezept speichern</button>
       </form>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "kochbuch_rezepte_v1";
+    const API_URL = "https://script.google.com/macros/s/AKfycbxj1z5mW-xYG3ee04w-XZfOw5HZYipwCmYVttt3GDYo4F3-gtnVb06Toss662BrkA5ISQ/exec";
     const categories = ["Alle", "Hauptgericht", "Backen", "Snack", "Dessert", "Frühstück"];
     let activeCategory = "Alle";
+    let allRecipes = [];
 
-    const defaultRecipes = [
-      {
-        id: "demo-1",
-        title: "Cremige Knoblauch-Pasta",
-        category: "Hauptgericht",
-        time: "20 Min. · 2 Portionen",
-        ingredients: ["250 g Spaghetti", "3 Zehen Knoblauch", "200 ml Sahne (oder Hafer-Cuisine)", "50 g Parmesan", "Salz & Pfeffer"],
-        steps: "1. Nudeln in Salzwasser al dente kochen.\n2. Knoblauch fein hacken und in etwas Olivenöl glasig dünsten.\n3. Mit Sahne ablöschen und kurz einköcheln.\n4. Nudeln und Parmesan unterheben, abschmecken und genießen."
-      },
-      {
-        id: "demo-2",
-        title: "Schnelle Bananen-Pancakes",
-        category: "Frühstück",
-        time: "15 Min. · 2 Portionen",
-        ingredients: ["2 reife Bananen", "150 g Mehl", "200 ml Milch", "1 TL Backpulver", "Prise Zimt"],
-        steps: "1. Bananen mit einer Gabel zerdrücken.\n2. Restliche Zutaten unterrühren.\n3. In einer leicht gefetteten Pfanne bei mittlerer Hitze goldbraun ausbacken."
+    async function fetchRecipes() {
+      const statusEl = document.getElementById("syncStatus");
+      statusEl.textContent = "Lade Rezepte aus Google Tabelle...";
+      try {
+        const res = await fetch(API_URL);
+        allRecipes = await res.json();
+        statusEl.textContent = "☁️ Cloud-Sync aktiv · " + allRecipes.length + " Rezepte";
+        renderRecipes();
+      } catch (err) {
+        statusEl.textContent = "⚠️ Fehler beim Laden. Bitte ↻ Sync tippen.";
+        document.getElementById("recipeList").innerHTML = "<p class='status-text'>Konnte nicht mit der Google Tabelle verbinden.</p>";
       }
-    ];
-
-    function loadRecipes() {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (!saved) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultRecipes));
-        return defaultRecipes;
-      }
-      return JSON.parse(saved);
-    }
-
-    function saveAllRecipes(recipes) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes));
     }
 
     function renderCategories() {
@@ -286,16 +266,16 @@
     function renderRecipes() {
       const list = document.getElementById("recipeList");
       const query = document.getElementById("searchInput").value.toLowerCase().trim();
-      const recipes = loadRecipes().filter(r => {
+      const recipes = allRecipes.filter(r => {
         const matchCat = activeCategory === "Alle" || r.category === activeCategory;
         const matchQuery = !query ||
           r.title.toLowerCase().includes(query) ||
-          r.ingredients.join(" ").toLowerCase().includes(query);
+          (r.ingredients || []).join(" ").toLowerCase().includes(query);
         return matchCat && matchQuery;
       });
 
       if (recipes.length === 0) {
-        list.innerHTML = "<p style='color:#766e66; text-align:center; margin-top:40px;'>Keine Rezepte gefunden. Tippe unten rechts auf + zum Hinzufügen.</p>";
+        list.innerHTML = "<p class='status-text'>Noch keine Rezepte hier. Tippe unten rechts auf + zum Hinzufügen!</p>";
         return;
       }
 
@@ -309,7 +289,7 @@
           <div class="meta">
             <span class="badge">${escapeHtml(r.category)}</span>
             ${r.time ? `<span>${escapeHtml(r.time)}</span>` : ""}
-            <span>${r.ingredients.length} Zutaten</span>
+            <span>${(r.ingredients || []).length} Zutaten</span>
           </div>
         `;
         list.appendChild(card);
@@ -317,24 +297,35 @@
     }
 
     function openViewModal(id) {
-      const r = loadRecipes().find(item => item.id === id);
+      const r = allRecipes.find(item => item.id === id);
       if (!r) return;
       document.getElementById("viewTitle").textContent = r.title;
       document.getElementById("viewMeta").innerHTML = `<span class="badge">${escapeHtml(r.category)}</span> ${r.time ? `<span>${escapeHtml(r.time)}</span>` : ""}`;
       const ul = document.getElementById("viewIngredients");
       ul.innerHTML = "";
-      r.ingredients.forEach(ing => {
+      (r.ingredients || []).forEach(ing => {
         const li = document.createElement("li");
         li.innerHTML = `<input type="checkbox" /> <span>${escapeHtml(ing)}</span>`;
         ul.appendChild(li);
       });
       document.getElementById("viewSteps").textContent = r.steps;
-      document.getElementById("deleteBtn").onclick = () => {
-        if (confirm(`"${r.title}" wirklich löschen?`)) {
-          const updated = loadRecipes().filter(item => item.id !== id);
-          saveAllRecipes(updated);
-          closeModal('viewModal');
+      document.getElementById("deleteBtn").onclick = async () => {
+        if (!confirm(`"${r.title}" wirklich aus der Cloud löschen?`)) return;
+        const btn = document.getElementById("deleteBtn");
+        btn.disabled = true;
+        btn.textContent = "Wird gelöscht...";
+        try {
+          await fetch(API_URL, {
+            method: "POST",
+            mode: "no-cors",
+            body: JSON.stringify({ action: "delete", id: r.id })
+          });
+          allRecipes = allRecipes.filter(item => item.id !== id);
+          closeModal("viewModal");
           renderRecipes();
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Rezept löschen";
         }
       };
       document.getElementById("viewModal").classList.add("open");
@@ -349,57 +340,40 @@
       document.getElementById(id).classList.remove("open");
     }
 
-    function saveRecipe(event) {
+    async function saveRecipe(event) {
       event.preventDefault();
-      const title = document.getElementById("title").value.trim();
-      const category = document.getElementById("category").value;
-      const time = document.getElementById("time").value.trim();
-      const ingredients = document.getElementById("ingredients").value
-        .split("\n").map(line => line.trim()).filter(Boolean);
-      const steps = document.getElementById("steps").value.trim();
+      const saveBtn = document.getElementById("saveBtn");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Speichere in Google Tabelle...";
 
-      const recipes = loadRecipes();
-      recipes.unshift({
+      const newRecipe = {
         id: "r-" + Date.now(),
-        title, category, time, ingredients, steps
-      });
-      saveAllRecipes(recipes);
-      closeModal("formModal");
-      activeCategory = "Alle";
-      renderCategories();
-      renderRecipes();
-    }
-
-    function exportBackup() {
-      const data = JSON.stringify(loadRecipes(), null, 2);
-      const blob = new Blob([data], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "kochbuch-backup.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function importBackup(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (Array.isArray(parsed)) {
-            saveAllRecipes(parsed);
-            renderRecipes();
-            alert("Backup erfolgreich geladen!");
-          } else {
-            alert("Ungültige Backup-Datei.");
-          }
-        } catch {
-          alert("Die Datei konnte nicht gelesen werden.");
-        }
+        title: document.getElementById("title").value.trim(),
+        category: document.getElementById("category").value,
+        time: document.getElementById("time").value.trim(),
+        ingredients: document.getElementById("ingredients").value
+          .split("\n").map(line => line.trim()).filter(Boolean),
+        steps: document.getElementById("steps").value.trim()
       };
-      reader.readAsText(file);
+
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify({ action: "add", recipe: newRecipe })
+        });
+        allRecipes.unshift(newRecipe);
+        closeModal("formModal");
+        activeCategory = "Alle";
+        renderCategories();
+        renderRecipes();
+        document.getElementById("syncStatus").textContent = "☁️ Cloud-Sync aktiv · " + allRecipes.length + " Rezepte";
+      } catch {
+        alert("Speichern fehlgeschlagen. Bitte Internetverbindung prüfen.");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Rezept speichern";
+      }
     }
 
     function escapeHtml(str) {
@@ -409,7 +383,7 @@
     }
 
     renderCategories();
-    renderRecipes();
+    fetchRecipes();
   </script>
 </body>
 </html>
