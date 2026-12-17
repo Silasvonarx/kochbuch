@@ -1,432 +1,415 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="de">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2775.2">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unser Kochbuch</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --card: #ffffff;
+      --accent: #c86d51;
+      --accent-dark: #a6553c;
+      --text: #2d2926;
+      --muted: #766e66;
+      --border: #e6dfd5;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 90px; }
+
+    header {
+      background: var(--card);
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; }
+    h1 { margin: 0; font-size: 1.4rem; }
+    .subtitle { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
+
+    .controls { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+    input[type="search"] {
+      flex: 1;
+      min-width: 180px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: var(--bg);
+    }
+
+    .categories { display: flex; gap: 8px; overflow-x: auto; padding: 12px 20px 4px; }
+    .cat-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .cat-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    main { padding: 12px 20px; max-width: 720px; margin: 0 auto; }
+    .recipe-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      cursor: pointer;
+    }
+    .recipe-card h2 { margin: 0 0 6px; font-size: 1.15rem; }
+    .meta { font-size: 0.8rem; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; }
+    .badge { background: var(--bg); padding: 2px 8px; border-radius: 6px; font-weight: 500; }
+
+    /* Schwebender Plus-Button */
+    .fab {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 58px;
+      height: 58px;
+      font-size: 2rem;
+      line-height: 1;
+      box-shadow: 0 4px 14px rgba(200,109,81,0.45);
+      cursor: pointer;
+      z-index: 20;
+    }
+
+    /* Modals */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 50;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    .modal.open { display: flex; }
+    .modal-content {
+      background: var(--card);
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 20px 20px 0 0;
+      padding: 22px 20px 32px;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-header h3 { margin: 0; font-size: 1.25rem; }
+    .close-btn { background: none; border: none; font-size: 1.6rem; cursor: pointer; color: var(--muted); }
+
+    label { display: block; font-weight: 600; font-size: 0.85rem; margin: 12px 0 4px; }
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: var(--bg);
+    }
+    textarea { min-height: 90px; resize: vertical; }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .btn-danger {
+      background: #fff0ed;
+      color: #b93822;
+      border: 1px solid #f5c6bc;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      margin-top: 18px;
+    }
+
+    .ingredient-list { list-style: none; padding: 0; margin: 8px 0 16px; }
+    .ingredient-list li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+    .ingredient-list input:checked + span { text-decoration: line-through; color: var(--muted); }
+    .steps-text { white-space: pre-wrap; line-height: 1.55; }
+    .backup-bar { display: flex; gap: 8px; }
   </style>
 </head>
 <body>
-<p class="p1">&lt;!DOCTYPE html&gt;</p>
-<p class="p1">&lt;html lang="de"&gt;</p>
-<p class="p1">&lt;head&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;Unser Kochbuch&lt;/title&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>:root {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--bg: #faf7f2;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--card: #ffffff;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--accent: #c86d51;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--accent-dark: #a6553c;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--text: #2d2926;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--muted: #766e66;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--border: #e6dfd5;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>* { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 90px; }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>header {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--card);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 18px 20px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-bottom: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>position: sticky;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>top: 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>z-index: 10;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.header-top { display: flex; justify-content: space-between; align-items: center; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>h1 { margin: 0; font-size: 1.4rem; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.subtitle { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.controls { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>input[type="search"] {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex: 1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>min-width: 180px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 10px 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.95rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.categories { display: flex; gap: 8px; overflow-x: auto; padding: 12px 20px 4px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.cat-btn {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--card);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 6px 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.85rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>white-space: nowrap;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.cat-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>main { padding: 12px 20px; max-width: 720px; margin: 0 auto; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.recipe-card {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--card);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 16px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: 0 2px 6px rgba(0,0,0,0.03);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.recipe-card h2 { margin: 0 0 6px; font-size: 1.15rem; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.meta { font-size: 0.8rem; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.badge { background: var(--bg); padding: 2px 8px; border-radius: 6px; font-weight: 500; }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Schwebender Plus-Button */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.fab {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>position: fixed;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>bottom: 22px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>right: 22px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--accent);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #fff;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: none;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 50%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 58px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>height: 58px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 2rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>line-height: 1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: 0 4px 14px rgba(200,109,81,0.45);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>z-index: 20;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Modals */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: none;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>position: fixed;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>inset: 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: rgba(0,0,0,0.5);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>z-index: 50;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: flex-end;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal.open { display: flex; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal-content {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--card);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>max-width: 600px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>max-height: 90vh;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>overflow-y: auto;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 20px 20px 0 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 22px 20px 32px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal-header h3 { margin: 0; font-size: 1.25rem; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.close-btn { background: none; border: none; font-size: 1.6rem; cursor: pointer; color: var(--muted); }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>label { display: block; font-weight: 600; font-size: 0.85rem; margin: 12px 0 4px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>input[type="text"], select, textarea {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 10px 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.95rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>textarea { min-height: 90px; resize: vertical; }</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-primary {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 16px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--accent);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #fff;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: none;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 1rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-secondary {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 6px 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.78rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.btn-danger {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #fff0ed;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #b93822;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid #f5c6bc;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 8px 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.85rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 18px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.ingredient-list { list-style: none; padding: 0; margin: 8px 0 16px; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.ingredient-list li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--border); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.ingredient-list input:checked + span { text-decoration: line-through; color: var(--muted); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.steps-text { white-space: pre-wrap; line-height: 1.55; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.backup-bar { display: flex; gap: 8px; }</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
-<p class="p1">&lt;/head&gt;</p>
-<p class="p1">&lt;body&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;header&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="header-top"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;h1&gt;🍳 Unser Kochbuch&lt;/h1&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;p class="subtitle"&gt;Tippe auf + für ein neues Rezept&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="backup-bar"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="btn-secondary" onclick="exportBackup()" title="Backup speichern"&gt;Export&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="btn-secondary" onclick="document.getElementById('importFile').click()" title="Backup laden"&gt;Import&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="controls"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;input type="search" id="searchInput" placeholder="Rezept oder Zutat suchen..." oninput="renderRecipes()" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/header&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="categories" id="categoryBar"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;main id="recipeList"&gt;&lt;/main&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="fab" onclick="openFormModal()" title="Neues Rezept hinzufügen"&gt;+&lt;/button&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Modal: Rezept ansehen --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="modal" id="viewModal"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="modal-content"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="modal-header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;h3 id="viewTitle"&gt;&lt;/h3&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="close-btn" onclick="closeModal('viewModal')"&gt;&amp;times;&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="meta" id="viewMeta"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;label style="margin-top:16px;"&gt;Zutaten (zum Abhaken antippen)&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;ul class="ingredient-list" id="viewIngredients"&gt;&lt;/ul&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;label&gt;Zubereitung&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="steps-text" id="viewSteps"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="btn-danger" id="deleteBtn"&gt;Rezept löschen&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Modal: Neues Rezept eintragen --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="modal" id="formModal"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="modal-content"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="modal-header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;h3&gt;Neues Rezept hinzufügen&lt;/h3&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="close-btn" onclick="closeModal('formModal')"&gt;&amp;times;&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;form id="recipeForm" onsubmit="saveRecipe(event)"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;label&gt;Name des Rezepts&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;input type="text" id="title" placeholder="z. B. Omas Apfelkuchen" required /&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;label&gt;Kategorie&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;select id="category"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;option value="Hauptgericht"&gt;Hauptgericht&lt;/option&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;option value="Backen"&gt;Backen&lt;/option&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;option value="Snack"&gt;Snack&lt;/option&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;option value="Dessert"&gt;Dessert&lt;/option&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;option value="Frühstück"&gt;Frühstück&lt;/option&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/select&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;label&gt;Zeit / Portionen (optional)&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;input type="text" id="time" placeholder="z. B. 30 Min. · 2 Portionen" /&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;label&gt;Zutaten (eine Zutat pro Zeile)&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;textarea id="ingredients" placeholder="200 g Mehl&amp;#10;2 Eier&amp;#10;100 ml Milch" required&gt;&lt;/textarea&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;label&gt;Zubereitung&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;textarea id="steps" placeholder="1. Backofen vorheizen...&amp;#10;2. Alles verrühren..." required&gt;&lt;/textarea&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button type="submit" class="btn-primary"&gt;Rezept speichern&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/form&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;script&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const STORAGE_KEY = "kochbuch_rezepte_v1";</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const categories = ["Alle", "Hauptgericht", "Backen", "Snack", "Dessert", "Frühstück"];</p>
-<p class="p1"><span class="Apple-converted-space">    </span>let activeCategory = "Alle";</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>// Start-Rezepte als Geschenk (kannst du vor dem Hochladen einfach anpassen!)</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const defaultRecipes = [</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{</p>
-<p class="p1"><span class="Apple-converted-space">        </span>id: "demo-1",</p>
-<p class="p1"><span class="Apple-converted-space">        </span>title: "Cremige Knoblauch-Pasta",</p>
-<p class="p1"><span class="Apple-converted-space">        </span>category: "Hauptgericht",</p>
-<p class="p1"><span class="Apple-converted-space">        </span>time: "20 Min. · 2 Portionen",</p>
-<p class="p1"><span class="Apple-converted-space">        </span>ingredients: ["250 g Spaghetti", "3 Zehen Knoblauch", "200 ml Sahne (oder Hafer-Cuisine)", "50 g Parmesan", "Salz &amp; Pfeffer"],</p>
-<p class="p1"><span class="Apple-converted-space">        </span>steps: "1. Nudeln in Salzwasser al dente kochen.\n2. Knoblauch fein hacken und in etwas Olivenöl glasig dünsten.\n3. Mit Sahne ablöschen und kurz einköcheln.\n4. Nudeln und Parmesan unterheben, abschmecken und genießen."</p>
-<p class="p1"><span class="Apple-converted-space">      </span>},</p>
-<p class="p1"><span class="Apple-converted-space">      </span>{</p>
-<p class="p1"><span class="Apple-converted-space">        </span>id: "demo-2",</p>
-<p class="p1"><span class="Apple-converted-space">        </span>title: "Schnelle Bananen-Pancakes",</p>
-<p class="p1"><span class="Apple-converted-space">        </span>category: "Frühstück",</p>
-<p class="p1"><span class="Apple-converted-space">        </span>time: "15 Min. · 2 Portionen",</p>
-<p class="p1"><span class="Apple-converted-space">        </span>ingredients: ["2 reife Bananen", "150 g Mehl", "200 ml Milch", "1 TL Backpulver", "Prise Zimt"],</p>
-<p class="p1"><span class="Apple-converted-space">        </span>steps: "1. Bananen mit einer Gabel zerdrücken.\n2. Restliche Zutaten unterrühren.\n3. In einer leicht gefetteten Pfanne bei mittlerer Hitze goldbraun ausbacken."</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>];</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function loadRecipes() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const saved = localStorage.getItem(STORAGE_KEY);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (!saved) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultRecipes));</p>
-<p class="p1"><span class="Apple-converted-space">        </span>return defaultRecipes;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return JSON.parse(saved);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function saveAllRecipes(recipes) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes));</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function renderCategories() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const bar = document.getElementById("categoryBar");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>bar.innerHTML = "";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>categories.forEach(cat =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const btn = document.createElement("button");</p>
-<p class="p1"><span class="Apple-converted-space">        </span>btn.className = "cat-btn" + (cat === activeCategory ? " active" : "");</p>
-<p class="p1"><span class="Apple-converted-space">        </span>btn.textContent = cat;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>btn.onclick = () =&gt; { activeCategory = cat; renderCategories(); renderRecipes(); };</p>
-<p class="p1"><span class="Apple-converted-space">        </span>bar.appendChild(btn);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function renderRecipes() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const list = document.getElementById("recipeList");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const query = document.getElementById("searchInput").value.toLowerCase().trim();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const recipes = loadRecipes().filter(r =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const matchCat = activeCategory === "Alle" || r.category === activeCategory;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const matchQuery = !query ||</p>
-<p class="p1"><span class="Apple-converted-space">          </span>r.title.toLowerCase().includes(query) ||</p>
-<p class="p1"><span class="Apple-converted-space">          </span>r.ingredients.join(" ").toLowerCase().includes(query);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>return matchCat &amp;&amp; matchQuery;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (recipes.length === 0) {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>list.innerHTML = "&lt;p style='color:#766e66; text-align:center; margin-top:40px;'&gt;Keine Rezepte gefunden. Tippe unten rechts auf + zum Hinzufügen.&lt;/p&gt;";</p>
-<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>list.innerHTML = "";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>recipes.forEach(r =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const card = document.createElement("div");</p>
-<p class="p1"><span class="Apple-converted-space">        </span>card.className = "recipe-card";</p>
-<p class="p1"><span class="Apple-converted-space">        </span>card.onclick = () =&gt; openViewModal(r.id);</p>
-<p class="p1"><span class="Apple-converted-space">        </span>card.innerHTML = `</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;h2&gt;${escapeHtml(r.title)}&lt;/h2&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="meta"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;span class="badge"&gt;${escapeHtml(r.category)}&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>${r.time ? `&lt;span&gt;${escapeHtml(r.time)}&lt;/span&gt;` : ""}</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;span&gt;${r.ingredients.length} Zutaten&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>`;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>list.appendChild(card);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function openViewModal(id) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const r = loadRecipes().find(item =&gt; item.id === id);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (!r) return;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("viewTitle").textContent = r.title;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("viewMeta").innerHTML = `&lt;span class="badge"&gt;${escapeHtml(r.category)}&lt;/span&gt; ${r.time ? `&lt;span&gt;${escapeHtml(r.time)}&lt;/span&gt;` : ""}`;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const ul = document.getElementById("viewIngredients");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>ul.innerHTML = "";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>r.ingredients.forEach(ing =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>const li = document.createElement("li");</p>
-<p class="p1"><span class="Apple-converted-space">        </span>li.innerHTML = `&lt;input type="checkbox" /&gt; &lt;span&gt;${escapeHtml(ing)}&lt;/span&gt;`;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>ul.appendChild(li);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("viewSteps").textContent = r.steps;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("deleteBtn").onclick = () =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>if (confirm(`"${r.title}" wirklich löschen?`)) {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>const updated = loadRecipes().filter(item =&gt; item.id !== id);</p>
-<p class="p1"><span class="Apple-converted-space">          </span>saveAllRecipes(updated);</p>
-<p class="p1"><span class="Apple-converted-space">          </span>closeModal("viewModal");</p>
-<p class="p1"><span class="Apple-converted-space">          </span>renderRecipes();</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>};</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("viewModal").classList.add("open");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function openFormModal() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("recipeForm").reset();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById("formModal").classList.add("open");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function closeModal(id) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById(id).classList.remove("open");</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function saveRecipe(event) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>event.preventDefault();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const title = document.getElementById("title").value.trim();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const category = document.getElementById("category").value;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const time = document.getElementById("time").value.trim();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const ingredients = document.getElementById("ingredients").value</p>
-<p class="p1"><span class="Apple-converted-space">        </span>.split("\n").map(line =&gt; line.trim()).filter(Boolean);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const steps = document.getElementById("steps").value.trim();</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">      </span>const recipes = loadRecipes();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>recipes.unshift({</p>
-<p class="p1"><span class="Apple-converted-space">        </span>id: "r-" + Date.now(),</p>
-<p class="p1"><span class="Apple-converted-space">        </span>title, category, time, ingredients, steps</p>
-<p class="p1"><span class="Apple-converted-space">      </span>});</p>
-<p class="p1"><span class="Apple-converted-space">      </span>saveAllRecipes(recipes);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>closeModal("formModal");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>activeCategory = "Alle";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderCategories();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>renderRecipes();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function exportBackup() {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const data = JSON.stringify(loadRecipes(), null, 2);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const blob = new Blob([data], { type: "application/json" });</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const url = URL.createObjectURL(blob);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const a = document.createElement("a");</p>
-<p class="p1"><span class="Apple-converted-space">      </span>a.href = url;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>a.download = "kochbuch-backup.json";</p>
-<p class="p1"><span class="Apple-converted-space">      </span>a.click();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>URL.revokeObjectURL(url);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function importBackup(event) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const file = event.target.files[0];</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (!file) return;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const reader = new FileReader();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>reader.onload = e =&gt; {</p>
-<p class="p1"><span class="Apple-converted-space">        </span>try {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>const parsed = JSON.parse(e.target.result);</p>
-<p class="p1"><span class="Apple-converted-space">          </span>if (Array.isArray(parsed)) {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>saveAllRecipes(parsed);</p>
-<p class="p1"><span class="Apple-converted-space">            </span>renderRecipes();</p>
-<p class="p1"><span class="Apple-converted-space">            </span>alert("Backup erfolgreich geladen!");</p>
-<p class="p1"><span class="Apple-converted-space">          </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">            </span>alert("Ungültige Backup-Datei.");</p>
-<p class="p1"><span class="Apple-converted-space">          </span>}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>} catch {</p>
-<p class="p1"><span class="Apple-converted-space">          </span>alert("Die Datei konnte nicht gelesen werden.");</p>
-<p class="p1"><span class="Apple-converted-space">        </span>}</p>
-<p class="p1"><span class="Apple-converted-space">      </span>};</p>
-<p class="p1"><span class="Apple-converted-space">      </span>reader.readAsText(file);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>function escapeHtml(str) {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return String(str).replace(/[&amp;&lt;&gt;"']/g, m =&gt; ({</p>
-<p class="p1"><span class="Apple-converted-space">        </span>"&amp;": "&amp;amp;", "&lt;": "&amp;lt;", "&gt;": "&amp;gt;", '"': "&amp;quot;", "'": "&amp;#39;"</p>
-<p class="p1"><span class="Apple-converted-space">      </span>}[m]));</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>renderCategories();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>renderRecipes();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/script&gt;</p>
-<p class="p1">&lt;/body&gt;</p>
-<p class="p1">&lt;/html&gt;</p>
+
+  <header>
+    <div class="header-top">
+      <div>
+        <h1>🍳 Unser Kochbuch</h1>
+        <p class="subtitle">Tippe auf + für ein neues Rezept</p>
+      </div>
+      <div class="backup-bar">
+        <button class="btn-secondary" onclick="exportBackup()" title="Backup speichern">Export</button>
+        <button class="btn-secondary" onclick="document.getElementById('importFile').click()" title="Backup laden">Import</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+      </div>
+    </div>
+    <div class="controls">
+      <input type="search" id="searchInput" placeholder="Rezept oder Zutat suchen..." oninput="renderRecipes()" />
+    </div>
+  </header>
+
+  <div class="categories" id="categoryBar"></div>
+  <main id="recipeList"></main>
+
+  <button class="fab" onclick="openFormModal()" title="Neues Rezept hinzufügen">+</button>
+
+  <!-- Modal: Rezept ansehen -->
+  <div class="modal" id="viewModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="viewTitle"></h3>
+        <button class="close-btn" onclick="closeModal('viewModal')">&times;</button>
+      </div>
+      <div class="meta" id="viewMeta"></div>
+      <label style="margin-top:16px;">Zutaten (zum Abhaken antippen)</label>
+      <ul class="ingredient-list" id="viewIngredients"></ul>
+      <label>Zubereitung</label>
+      <div class="steps-text" id="viewSteps"></div>
+      <button class="btn-danger" id="deleteBtn">Rezept löschen</button>
+    </div>
+  </div>
+
+  <!-- Modal: Neues Rezept eintragen -->
+  <div class="modal" id="formModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Neues Rezept hinzufügen</h3>
+        <button class="close-btn" onclick="closeModal('formModal')">&times;</button>
+      </div>
+      <form id="recipeForm" onsubmit="saveRecipe(event)">
+        <label>Name des Rezepts</label>
+        <input type="text" id="title" placeholder="z. B. Omas Apfelkuchen" required />
+
+        <label>Kategorie</label>
+        <select id="category">
+          <option value="Hauptgericht">Hauptgericht</option>
+          <option value="Backen">Backen</option>
+          <option value="Snack">Snack</option>
+          <option value="Dessert">Dessert</option>
+          <option value="Frühstück">Frühstück</option>
+        </select>
+
+        <label>Zeit / Portionen (optional)</label>
+        <input type="text" id="time" placeholder="z. B. 30 Min. · 2 Portionen" />
+
+        <label>Zutaten (eine Zutat pro Zeile)</label>
+        <textarea id="ingredients" placeholder="200 g Mehl&#10;2 Eier&#10;100 ml Milch" required></textarea>
+
+        <label>Zubereitung</label>
+        <textarea id="steps" placeholder="1. Backofen vorheizen...&#10;2. Alles verrühren..." required></textarea>
+
+        <button type="submit" class="btn-primary">Rezept speichern</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "kochbuch_rezepte_v1";
+    const categories = ["Alle", "Hauptgericht", "Backen", "Snack", "Dessert", "Frühstück"];
+    let activeCategory = "Alle";
+
+    const defaultRecipes = [
+      {
+        id: "demo-1",
+        title: "Cremige Knoblauch-Pasta",
+        category: "Hauptgericht",
+        time: "20 Min. · 2 Portionen",
+        ingredients: ["250 g Spaghetti", "3 Zehen Knoblauch", "200 ml Sahne (oder Hafer-Cuisine)", "50 g Parmesan", "Salz & Pfeffer"],
+        steps: "1. Nudeln in Salzwasser al dente kochen.\n2. Knoblauch fein hacken und in etwas Olivenöl glasig dünsten.\n3. Mit Sahne ablöschen und kurz einköcheln.\n4. Nudeln und Parmesan unterheben, abschmecken und genießen."
+      },
+      {
+        id: "demo-2",
+        title: "Schnelle Bananen-Pancakes",
+        category: "Frühstück",
+        time: "15 Min. · 2 Portionen",
+        ingredients: ["2 reife Bananen", "150 g Mehl", "200 ml Milch", "1 TL Backpulver", "Prise Zimt"],
+        steps: "1. Bananen mit einer Gabel zerdrücken.\n2. Restliche Zutaten unterrühren.\n3. In einer leicht gefetteten Pfanne bei mittlerer Hitze goldbraun ausbacken."
+      }
+    ];
+
+    function loadRecipes() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultRecipes));
+        return defaultRecipes;
+      }
+      return JSON.parse(saved);
+    }
+
+    function saveAllRecipes(recipes) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes));
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById("categoryBar");
+      bar.innerHTML = "";
+      categories.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "cat-btn" + (cat === activeCategory ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => { activeCategory = cat; renderCategories(); renderRecipes(); };
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderRecipes() {
+      const list = document.getElementById("recipeList");
+      const query = document.getElementById("searchInput").value.toLowerCase().trim();
+      const recipes = loadRecipes().filter(r => {
+        const matchCat = activeCategory === "Alle" || r.category === activeCategory;
+        const matchQuery = !query ||
+          r.title.toLowerCase().includes(query) ||
+          r.ingredients.join(" ").toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      if (recipes.length === 0) {
+        list.innerHTML = "<p style='color:#766e66; text-align:center; margin-top:40px;'>Keine Rezepte gefunden. Tippe unten rechts auf + zum Hinzufügen.</p>";
+        return;
+      }
+
+      list.innerHTML = "";
+      recipes.forEach(r => {
+        const card = document.createElement("div");
+        card.className = "recipe-card";
+        card.onclick = () => openViewModal(r.id);
+        card.innerHTML = `
+          <h2>${escapeHtml(r.title)}</h2>
+          <div class="meta">
+            <span class="badge">${escapeHtml(r.category)}</span>
+            ${r.time ? `<span>${escapeHtml(r.time)}</span>` : ""}
+            <span>${r.ingredients.length} Zutaten</span>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function openViewModal(id) {
+      const r = loadRecipes().find(item => item.id === id);
+      if (!r) return;
+      document.getElementById("viewTitle").textContent = r.title;
+      document.getElementById("viewMeta").innerHTML = `<span class="badge">${escapeHtml(r.category)}</span> ${r.time ? `<span>${escapeHtml(r.time)}</span>` : ""}`;
+      const ul = document.getElementById("viewIngredients");
+      ul.innerHTML = "";
+      r.ingredients.forEach(ing => {
+        const li = document.createElement("li");
+        li.innerHTML = `<input type="checkbox" /> <span>${escapeHtml(ing)}</span>`;
+        ul.appendChild(li);
+      });
+      document.getElementById("viewSteps").textContent = r.steps;
+      document.getElementById("deleteBtn").onclick = () => {
+        if (confirm(`"${r.title}" wirklich löschen?`)) {
+          const updated = loadRecipes().filter(item => item.id !== id);
+          saveAllRecipes(updated);
+          closeModal('viewModal');
+          renderRecipes();
+        }
+      };
+      document.getElementById("viewModal").classList.add("open");
+    }
+
+    function openFormModal() {
+      document.getElementById("recipeForm").reset();
+      document.getElementById("formModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function saveRecipe(event) {
+      event.preventDefault();
+      const title = document.getElementById("title").value.trim();
+      const category = document.getElementById("category").value;
+      const time = document.getElementById("time").value.trim();
+      const ingredients = document.getElementById("ingredients").value
+        .split("\n").map(line => line.trim()).filter(Boolean);
+      const steps = document.getElementById("steps").value.trim();
+
+      const recipes = loadRecipes();
+      recipes.unshift({
+        id: "r-" + Date.now(),
+        title, category, time, ingredients, steps
+      });
+      saveAllRecipes(recipes);
+      closeModal("formModal");
+      activeCategory = "Alle";
+      renderCategories();
+      renderRecipes();
+    }
+
+    function exportBackup() {
+      const data = JSON.stringify(loadRecipes(), null, 2);
+      const blob = new Blob([data], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "kochbuch-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed)) {
+            saveAllRecipes(parsed);
+            renderRecipes();
+            alert("Backup erfolgreich geladen!");
+          } else {
+            alert("Ungültige Backup-Datei.");
+          }
+        } catch {
+          alert("Die Datei konnte nicht gelesen werden.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    renderCategories();
+    renderRecipes();
+  </script>
 </body>
 </html>
